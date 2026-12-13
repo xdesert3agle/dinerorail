@@ -3,12 +3,13 @@ import { byPath, fiveStarOnly, parseProfile, roster, withEidolon, type RosterEnt
 import { fold, type Catalog } from '../engine/catalog';
 import { PATHS, type PathId } from '../engine/rules';
 import type { AppState, OwnedCharacter } from '../engine/types';
-import { characterPortraitUrl, pathIconUrl } from '../engine/urls';
+import { characterPortraitUrl } from '../engine/urls';
 import { namedNotice, type Notice, type ChangeState } from '../state/store';
 import { EidolonShards } from './EidolonShards';
 import { fmtInt, fmtMoment } from './format';
 import { PLAIN_TEXT_INPUT } from './inputs';
 import { KIND_GLYPH } from './kinds';
+import { PathIcon } from './PathIcon';
 import { Tip } from './Tip';
 import { Toggle } from './Toggle';
 
@@ -179,7 +180,7 @@ export function AccountPanel({ state, catalog, onChange }: Props) {
                         aria-label={p.name}
                         onClick={() => togglePath(p.id)}
                       >
-                        <PathIcon icon={p.icon} />
+                        <PathIcon path={p} />
                       </button>
                     ))}
                   </div>
@@ -203,7 +204,7 @@ export function AccountPanel({ state, catalog, onChange }: Props) {
                   <section key={path?.id ?? 'none'} className="account-group">
                     <h3 className="account-path">
                       {path && (
-                        <PathIcon icon={path.icon} />
+                        <PathIcon path={path} />
                       )}
                       {path?.name ?? 'Otras'}
                       <span className="account-path-count">{ownedOf(path?.id)}</span>
@@ -258,9 +259,3 @@ function AccountRow({ character: c, onSet }: { character: RosterEntry; onSet: (e
   );
 }
 
-/** Icono de una vía (PNG blanco de StarRailRes usado como máscara, para que tome el color del texto). */
-function PathIcon({ icon }: { icon: string }) {
-  return (
-    <span className="path-icon" aria-hidden="true" style={{ '--path-icon': `url(${pathIconUrl(icon)})` }} />
-  );
-}

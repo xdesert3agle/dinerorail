@@ -35,6 +35,17 @@ export const PATHS = [
 export type PathId = (typeof PATHS)[number]['id'];
 export const isPathId = (v: unknown): v is PathId => PATHS.some((p) => p.id === v);
 
+/**
+ * Vías anunciadas que aún no están en el juego. No las traen nanoka ni StarRailRes, así que no van en PATHS (ni en
+ * el filtro de la Cuenta): solo las nombran las fechas destacadas, y su icono es local. Al salir en el juego,
+ * pasan a PATHS con el `baseType` de nanoka como id. El nombre en español es provisional hasta que se publique.
+ */
+export const UPCOMING_PATHS = [{ id: 'Finality', name: 'Finalidad', icon: 'Finality' }] as const;
+export type AnyPath = (typeof PATHS)[number] | (typeof UPCOMING_PATHS)[number];
+export type AnyPathId = AnyPath['id'];
+const ALL_PATHS: readonly AnyPath[] = [...PATHS, ...UPCOMING_PATHS];
+export const pathById = (id: AnyPathId): AnyPath => ALL_PATHS.find((p) => p.id === id)!;
+
 /** Tiradas que se cuentan por cada 5★ en el peor caso de la planificación, si no se configura otra cosa. */
 export const DEFAULT_HARD_PITY: Record<PullKind, number> = { character: 80, lightCone: 70 };
 

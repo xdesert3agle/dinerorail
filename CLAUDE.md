@@ -65,6 +65,7 @@ Pure, framework-free logic. Business logic belongs here, not in components. Test
 - **`rules.ts`:** every game rule.
   - `JADES_PER_PULL`, `DEFAULT_HARD_PITY`, `FOUR_STAR_PITY`, `PATCH_LENGTH_DAYS`, the Starlight constants and the banner model (`BANNERS`).
   - `wholeSinglesOf` and `PATHS`, the 9 Paths in game order. Memory is «Reminiscencia».
+  - `UPCOMING_PATHS`: announced Paths not yet in the game (Finality, «Finalidad», a provisional name). They are not in `PATHS` (nor in the Cuenta filter), only in the key dates, and their icon is local (`src/assets/paths/`). When one comes out, it moves to `PATHS` with nanoka's `baseType` as its id. `pathById` finds either kind.
   - Put new game constants here and build help texts from them.
 - **`calculate.ts`:** `calculate(state, today)` returns the `Result`. Also `eventTiming`, whether a dated event counts, `countedEvents`/`countedEventSingles`, the events that count and their pulls (the calculation and the card's header total share them), and `eventsSingles`, what a version's events give whether they count or not (each version's total).
 - **`sources.ts`:** schedule occurrences and `canBePending`.
@@ -80,7 +81,7 @@ Pure, framework-free logic. Business logic belongs here, not in components. Test
   - `findByName`, the one definition of «same name»;
   - `entryOf` and `withCatalogIds`: a plan row is its catalog entry by `entryId`, falling back to its name.
 - **`details.ts`:** Eidolon and light cone texts, `formatDesc` and `DETAILS_VERSION` (bump it when what is cached changes).
-- **`keyDates.ts`:** the key dates.
+- **`keyDates.ts`:** the key dates, each with its character's Path when known (`paths`; several means one of them, and `pathUnsure` marks a rumor), and `pathText`, the Path in words for screen readers.
 - **Basics:**
   - `dates.ts`: dates are UTC day numbers, and `weekday` 0 is Monday, not JS's Sunday;
   - `types.ts`, `defaults.ts` and `util.ts`.
@@ -99,7 +100,7 @@ React hooks and browser storage.
 - **Shared controls:**
   - `NumberField`, `DateField` (air-datepicker) and `NameCombobox`;
   - `Toggle` and `SwitchInput` (the bare switch), `Tip`/`TipTitle`, `Term`/`TermProvider`, `TipSumRow` and `TipEquation` (every «=» with icons in a bubble);
-  - `RemoveGlyph`, `Icon`, `Rarity`, `Toast` and `RewardInline` (a reward with its icons, in sources and events);
+  - `RemoveGlyph`, `Icon`, `PathIcon` (a Path's white icon as a mask, in the text color; Cuenta and the key dates), `Rarity`, `Toast` and `RewardInline` (a reward with its icons, in sources and events);
   - `EditDialog` and `useEditDialog`: the modal edit dialog (native `<dialog>` with `showModal()`, portaled to `<body>`) with its action foot, shared by the sources and the versions. Its `addButton` ref goes on the card's add button, and `removed(commit)` closes the dialog first, then deletes (so the undo toast lands outside it) and moves the focus there;
   - `SortableRows`: rows reordered by a handle and turned to dust on removal (`SortableList`, `useSortableRow`, `DragHandle`, `DustFilter`, `useDustRemoval`), shared by the plan and the events.
     - A tap on the handle that does not move it opens its «Subir / Bajar» menu (`MoveMenu`, WCAG 2.5.7: reordering without dragging); the keyboard picks the row up with space or enter instead.

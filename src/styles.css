@@ -2347,11 +2347,13 @@ select:focus {
   color: var(--text-secondary);
 }
 .key-date {
+  /* Lo que separa la hoja del borde; el icono de la vía, al otro lado, lo repite. */
+  --key-date-inset: 6px;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding: 6px 16px 6px 6px;
+  padding: var(--key-date-inset) 16px var(--key-date-inset) var(--key-date-inset);
   text-align: left;
 }
 /*
@@ -2397,12 +2399,63 @@ select:focus {
 .key-date-name {
   font-weight: 600;
 }
+/*
+ * La vía del personaje: al fondo, a la derecha y del alto de la hoja, sin ocupar sitio en la fila (el texto
+ * mantiene su ancho y, si llega, pasa por encima). Apagada: es un detalle, no lo que se viene a mirar.
+ */
+.key-date {
+  position: relative;
+}
+.key-date-text {
+  position: relative;
+  z-index: 1;
+}
+/* Con el mismo hueco que la hoja al otro lado; cuadrado y de arriba abajo, del alto de la hoja (lo más alto). */
+.key-date-path {
+  position: absolute;
+  inset: var(--key-date-inset) var(--key-date-inset) var(--key-date-inset) auto;
+  aspect-ratio: 1;
+}
+.key-date-path .path-icon {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0.3;
+}
+/* Dos posibles: solapadas en el mismo hueco, una arriba a la izquierda y otra abajo a la derecha. */
+.key-date-path.is-pair .path-icon {
+  width: 70%;
+  height: 70%;
+}
+.key-date-path.is-pair .path-icon:first-child {
+  inset: 0 auto auto 0;
+}
+.key-date-path.is-pair .path-icon:nth-child(2) {
+  inset: auto 0 0 auto;
+}
+/*
+ * Vía sin confirmar: la pastilla del Eidolón (.eidolon-badge) con «?», con el aro del fondo de la hoja. Dentro de
+ * la esquina del icono, no fuera como en el retrato: el icono ya llega al hueco del borde.
+ */
+.key-date-path .key-date-unsure {
+  right: 0;
+  bottom: 0;
+  border-color: var(--btn-bg);
+}
+.btn.key-date:hover .key-date-path .key-date-unsure {
+  border-color: var(--btn-hover-bg);
+}
 /* Cifras proporcionales: van dentro de una frase («miércoles (en 18 días)») y no se alinean con nada. */
 .key-date-patch,
 .key-date-when {
   font-size: 0.8125rem;
   color: var(--text-secondary);
   font-variant-numeric: normal;
+}
+/* «estimada (en 220 días)» siempre en una línea: partida, la fila crecía (ver docs/decisiones.md). */
+.key-date-when {
+  white-space: nowrap;
 }
 /* La que es la fecha objetivo: seleccionada, con borde y nombre en el acento; sin relleno de color. */
 .key-date[aria-pressed='true'] {
@@ -3520,7 +3573,7 @@ tfoot td {
  * Las proporciones de la maqueta que eligió el usuario (alta y con aire a los lados), con la letra a 12px, el
  * mínimo de la escala.
  */
-.eidolon-badge {
+:is(.eidolon-badge, .key-date-unsure) {
   position: absolute;
   right: calc(-1 * var(--badge-out));
   bottom: -3px;
@@ -4522,7 +4575,7 @@ tfoot td {
 :where(:root[data-skin='sparxie']) .sortable-row.is-dragging::before {
   border-radius: 3px;
 }
-:where(:root[data-skin='sparxie']) :is(.combo-option, .move-menu [role='menuitem'], .dupe-badge, .eidolon-badge) {
+:where(:root[data-skin='sparxie']) :is(.combo-option, .move-menu [role='menuitem'], .dupe-badge, .eidolon-badge, .key-date-unsure) {
   border-radius: 2px;
 }
 :where(:root[data-skin='sparxie']) :is(input, select):focus {

@@ -1,11 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { addDays, toDayNum, WEEKDAYS, weekdayOf } from '../engine/dates';
-import { byVersion, patchText, phaseText, upcomingKeyDates, type KeyDate } from '../engine/keyDates';
+import { byVersion, patchText, pathText, phaseText, upcomingKeyDates, type KeyDate } from '../engine/keyDates';
+import { pathById } from '../engine/rules';
 import type { AppState } from '../engine/types';
 import type { ChangeState } from '../state/store';
 import { DateField } from './DateField';
 import { fmtCountdown, fmtDayMonth, fmtMonth } from './format';
 import { reducedMotion } from './motion';
+import { PathIcon } from './PathIcon';
 
 interface Props {
   state: AppState;
@@ -117,13 +119,14 @@ export function TargetDate({ state, today, onChange }: Props) {
     const weekday = WEEKDAYS[weekdayOf(toDayNum(d.date))];
     const when = countdown(d.date, today);
     const patch = patchText(d);
+    const path = pathText(d);
     return (
       <button
         type="button"
         className="btn key-date"
         aria-pressed={state.targetDate === d.date}
         // La hoja no se lee: el nombre del botón dice la fecha entera.
-        aria-label={`${d.label}${patch ? `, ${patch}` : ''}: ${weekday} ${fmtDayMonth(d.date)}, ${when}${d.estimated ? ', fecha estimada' : ''}`}
+        aria-label={`${d.label}${path ? ` (${path})` : ''}${patch ? `, ${patch}` : ''}:${weekday} ${fmtDayMonth(d.date)}, ${when}${d.estimated ? ', fecha estimada' : ''}`}
         onClick={() => onChange((s) => ({ ...s, targetDate: d.date }))}
       >
         <span className="key-date-leaf" aria-hidden="true">
@@ -141,6 +144,18 @@ export function TargetDate({ state, today, onChange }: Props) {
             {d.estimated ? 'estimada' : weekday} ({when})
           </span>
         </span>
+        {/*
+          La vía, al fondo a la derecha y del alto de la hoja, sin ocupar sitio en la fila. Sin confirmar, con la
+          pastilla «?» (la del Eidolón); con dos posibles, las dos solapadas en el mismo hueco.
+        */}
+        {d.paths && (
+          <span className={d.paths.length > 1 ? 'key-date-path is-pair' : 'key-date-path'} aria-hidden="true">
+            {d.paths.map((id) => (
+              <PathIcon key={id} path={pathById(id)} />
+            ))}
+            {d.pathUnsure && <span className="key-date-unsure">?</span>}
+          </span>
+        )}
       </button>
     );
   };

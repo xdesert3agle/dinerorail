@@ -230,6 +230,11 @@ volver a proponer y por qué.
     todas. No se pliega sola al elegir una fecha: movería lo de debajo justo tras el clic y obligaría a desplegar
     otra vez para probar otra. Por lo mismo, plegada crece sola hasta la fecha objetivo pero no encoge sola (al
     principio encogía al elegir una fecha de más arriba); encoge con «Ver menos», hasta la versión de la fecha.
+  - Vía del personaje (2026-12-13): icono grande al fondo, a la derecha y del alto de la hoja, apagado (30 %),
+    sin ocupar sitio en la fila; sin confirmar, con la pastilla «?» del Eidolón. «estimada (en N días)» nunca
+    parte en dos. Se probaron un icono pequeño delante del nombre (lo pidió el usuario más grande, a la derecha)
+    y el icono grande ocupando sitio en la fila: con la tabla a dos columnas partía la segunda línea y el nombre
+    de 7 de Marzo SP2 (dos vías y «?») bajaba a seis líneas.
 - **Resumen:** sin la línea de veredicto bajo la cifra.
 - **Cuenta atrás:** «en N días» en todas partes (`fmtCountdown`), por homogeneidad. Se probó «quedan N días»: en
   Sparxie partía la segunda línea de cada fecha destacada, y solo en el Resumen rompía la homogeneidad.
