@@ -846,14 +846,20 @@ p {
  */
 .dupes {
   display: none;
-  /* Colores de la galería (contorno, reflejo y sombras de las cartas), solo para sus piezas. */
-  --dupe-outline: #fff;
+  /* Colores de la galería (reflejo y sombras de las cartas; el contorno, blanco, va en OutlineFilter). */
   --dupe-glare: rgb(255 255 255 / 0.3);
   --dupe-glare-soft: rgb(255 255 255 / 0.09);
   --dupe-glare-band: rgb(255 255 255 / 0.22);
   /* Negras en los dos modos (una sombra no es un halo); en oscuro, más densas para que se noten. */
   --dupe-shadow-contact: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.75));
   --dupe-shadow-cast: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.6));
+}
+/* El SVG con el filtro del contorno: en la página pero sin ocupar sitio (con display: none, Safari no aplica sus filtros). */
+.dupe-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 @media (width >= 1480px) {
   .dupes {
@@ -934,12 +940,8 @@ p {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    /*
-     * Borde blanco que sigue la silueta (el arte tiene forma irregular con transparencia, así que border
-     * no sirve): sombras sin difuminar de 1px en 4 direcciones.
-     */
-    filter: drop-shadow(1px 0 0 var(--dupe-outline)) drop-shadow(-1px 0 0 var(--dupe-outline))
-      drop-shadow(0 1px 0 var(--dupe-outline)) drop-shadow(0 -1px 0 var(--dupe-outline));
+    /* Borde blanco que sigue la silueta, sin el halo casi transparente de algunas imágenes (ver OutlineFilter). */
+    filter: url(#dupe-outline);
   }
   /*
    * Cristal al pasar el ratón: un brillo redondo en el lado contrario al ratón (el que se levanta) y

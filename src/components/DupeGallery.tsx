@@ -377,8 +377,39 @@ export function DupeGallery({ dupes, lightCones, version }: Props) {
 
   return (
     <>
+      <OutlineFilter />
       <Side side="left" items={left} />
       <Side side="right" items={right} />
     </>
+  );
+}
+
+/*
+ * Contorno blanco de 1px que sigue la silueta de cada imagen (.dupe-img; el arte tiene forma irregular con
+ * transparencia, así que border no sirve). Antes, cuatro drop-shadow de 1px: copiaban también los píxeles casi
+ * transparentes, y algunas imágenes de nanoka traen un halo de ~1 % de opacidad que llena todo su cuadrado (Kafka
+ * E6, Jing Yuan E2…); en blanco se volvía una luz cortada en seco en los bordes de la imagen. Aquí se quita
+ * primero lo que no llega a OUTLINE_CUTOFF (y se reparte el resto, para que el borde de la silueta siga suave),
+ * y el contorno sale de esa silueta limpia, engordada 1px y en blanco por detrás.
+ */
+const OUTLINE_CUTOFF = 0.16;
+
+function OutlineFilter() {
+  const slope = 1 / (1 - OUTLINE_CUTOFF);
+  return (
+    <svg className="dupe-filters" aria-hidden="true" focusable="false">
+      <filter id="dupe-outline" colorInterpolationFilters="sRGB">
+        <feComponentTransfer in="SourceGraphic" result="clean">
+          <feFuncA type="linear" slope={slope} intercept={-OUTLINE_CUTOFF * slope} />
+        </feComponentTransfer>
+        <feMorphology in="clean" operator="dilate" radius="1" result="thick" />
+        <feFlood floodColor="#fff" />
+        <feComposite operator="in" in2="thick" result="ring" />
+        <feMerge>
+          <feMergeNode in="ring" />
+          <feMergeNode in="clean" />
+        </feMerge>
+      </filter>
+    </svg>
   );
 }
