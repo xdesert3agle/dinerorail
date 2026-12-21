@@ -16,7 +16,7 @@ import { TargetDate } from './components/TargetDate';
 import { Toast, type ToastMessage } from './components/Toast';
 import { usePlanOdds } from './components/usePlanOdds';
 import { calculate } from './engine/calculate';
-import { FALLBACK_VERSION, withCatalogIds } from './engine/catalog';
+import { withCatalogIds } from './engine/catalog';
 import { planCopies, planDupes, planLightCones } from './engine/dupes';
 import type { Skin, ThemeMode } from './engine/types';
 import { useCatalog } from './state/catalog';
@@ -269,7 +269,8 @@ export default function App() {
       </nav>
       <Toast message={toast} onUndo={undoLast} onClose={() => setToast(null)} />
 
-      {tab === 'main' && <DupeGallery dupes={dupes} lightCones={lightCones} version={catalogSync.catalog?.version ?? FALLBACK_VERSION} />}
+      {/* Sin catálogo no hay galería: de él salen los ids de sus imágenes y la versión de sus detalles. */}
+      {tab === 'main' && catalog?.version && <DupeGallery dupes={dupes} lightCones={lightCones} version={catalog.version} />}
       {/* Un solo <main> (destino del salto de teclado); dentro, el panel de la pestaña activa. */}
       <main ref={mainRef} tabIndex={-1} className="main">
         {tab === 'main' ? (

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FALLBACK_VERSION } from '../engine/catalog';
 import { MANIFEST_URL } from '../engine/urls';
 import { fetchCatalog } from './catalog';
 
@@ -28,6 +27,7 @@ describe('descarga del catálogo', () => {
     const fetch = stubFetch({ hsr: { latest: '4.7.10' } }, true);
     const catalog = await fetchCatalog();
     expect(catalog.version).toBe('4.7.10');
+    expect(catalog).not.toHaveProperty('namesPending');
     expect(catalog.character.map((e) => e.name)).toEqual(['Lobo Plateado']);
     expect(fetch.mock.calls.some(([url]) => url.includes('/4.7.10/'))).toBe(true);
     // Los nombres de yatta, con vh: sin él, Cloudflare devolvía una lista de días antes (yattaUrl).
@@ -36,10 +36,18 @@ describe('descarga del catálogo', () => {
     for (const url of yatta) expect(url).toMatch(/\/(avatar|equipment)\?vh=\d+$/);
   });
 
-  it('sin manifest, la última versión conocida; sin yatta, los nombres en inglés', async () => {
-    stubFetch(null, false);
+  it('sin manifest, la versión del catálogo anterior; sin él, falla', async () => {
+    const fetch = stubFetch(null, true);
+    const previous = { syncedAt: 1, version: '4.7.9', character: [], lightCone: [] };
+    expect((await fetchCatalog(previous)).version).toBe('4.7.9');
+    expect(fetch.mock.calls.some(([url]) => url.includes('/4.7.9/'))).toBe(true);
+    await expect(fetchCatalog()).rejects.toThrow();
+  });
+
+  it('sin yatta, los nombres en inglés, y queda marcado para volver a pedirlos', async () => {
+    stubFetch({ hsr: { latest: '4.7.10' } }, false);
     const catalog = await fetchCatalog();
-    expect(catalog.version).toBe(FALLBACK_VERSION);
+    expect(catalog.namesPending).toBe(true);
     expect(catalog.character.map((e) => e.name)).toEqual(['Silver Wolf']);
   });
 

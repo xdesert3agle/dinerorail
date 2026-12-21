@@ -174,7 +174,10 @@ React hooks and browser storage.
   - **Changing the shape of a saved field** needs a conversion in `normalizeState` for the data already saved, or that data falls back to the defaults.
   - **Trap:** a state that fails to load (bad JSON, another `version`) is replaced by the defaults, which then overwrite it. Only the copy under `:unreadable` survives. Never bump `AppState.version` without a conversion.
 - **Catalog:** the 5★ list comes from nanoka.cc, with Spanish names from yatta.moe. It syncs automatically on Tuesdays at 10:00 local time, or with the button.
-  - A failed automatic sync is retried when the tab becomes visible, on reload, or with the button.
+  - A failed automatic sync is retried when the tab becomes visible, on reload, or with the button. So is one where yatta did not answer: the catalog is saved with the names it has and `namesPending`, which makes `syncDue` true.
+  - No nanoka version is hard-coded as a fallback: nanoka deletes old ones (4.6.54 gave 404 by 2026-12-21). Without the manifest, the saved catalog's version is used.
+  - Its requests go with `cache: 'no-cache'`: nanoka answers 304 when nothing changed, so syncing again costs about 2 kB instead of 140.
+  - No `preconnect` to nanoka: measured on 2026-12-21, it saves nothing. nanoka announces HTTP/3 but does not complete it, and Chrome waits 300 ms before using TCP, preconnected or not.
   - Without a catalog, `NameCombobox` accepts free text.
 - **Details popover:** yatta in Spanish, falling back to nanoka in English at the catalog's version, which `App` passes down.
 - **Account:** set by hand or imported from Reliquary Archiver's `profile.json`, which replaces everything with undo.

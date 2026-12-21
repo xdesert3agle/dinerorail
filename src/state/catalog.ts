@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  FALLBACK_VERSION,
   nextWeeklySync,
   normalizeCatalog,
   parseCatalogEntries,
@@ -36,16 +35,22 @@ const write = (key: string, value: unknown) => {
   }
 };
 
+/**
+ * Pregunta siempre al servidor, pero con la copia del navegador en la mano (ETag): si no ha cambiado, nanoka
+ * responde 304 y no se bajan otra vez sus listas (más de 100 kB, que envía sin comprimir).
+ */
 async function fetchJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
 /**
- * Descarga el catálogo: la versión del manifest de nanoka (o la última conocida si no responde) y, a la vez,
- * las listas de nanoka y los nombres en español de yatta. Si yatta falla, se quedan los nombres del catálogo
- * anterior (`previous`), y lo que no estaba en él, en inglés.
+ * Descarga el catálogo: la versión del manifest de nanoka y, a la vez, las listas de nanoka y los nombres en
+ * español de yatta. Si el manifest no responde, la versión del catálogo anterior (`previous`), y sin él falla: una
+ * fija en el código no sirve, porque nanoka borra las antiguas.
+ * Si yatta falla, se quedan los nombres del catálogo anterior, y lo que no estaba en él, en inglés; se marca
+ * (namesPending) para volver a pedirlos en la próxima visita.
  * Si nanoka trae un formato que ya no se entiende (ver parseCatalogEntries), falla: así no pisa el catálogo
  * guardado, que dejaría el plan sin copias (toda la Cosmiluz de personaje nuevo) y la cuenta vacía.
  */
@@ -53,17 +58,24 @@ export async function fetchCatalog(previous: Catalog | null = null): Promise<Cat
   const now = Date.now();
   const version = await fetchJson(MANIFEST_URL)
     .then(parseManifestVersion)
-    .catch(() => FALLBACK_VERSION);
+    .catch((error: unknown) => {
+      if (previous?.version) return previous.version;
+      throw error;
+    });
+  const withoutNames: PullKind[] = [];
   const spanish = (kind: PullKind) =>
     fetchJson(yattaNamesUrl(kind, now))
       .then(parseYattaNames)
-      .catch(() => new Map((previous?.[kind] ?? []).map((e) => [e.id, e.name])));
+      .catch(() => {
+        withoutNames.push(kind);
+        return new Map((previous?.[kind] ?? []).map((e) => [e.id, e.name]));
+      });
   const entries = async (kind: PullKind) => {
     const [raw, names] = await Promise.all([fetchJson(catalogUrl(version, kind)), spanish(kind)]);
     return parseCatalogEntries(raw, names, { withPaths: kind === 'character' });
   };
   const [character, lightCone] = await Promise.all([entries('character'), entries('lightCone')]);
-  return { syncedAt: now, version, character, lightCone };
+  return { syncedAt: now, version, ...(withoutNames.length > 0 && { namesPending: true }), character, lightCone };
 }
 
 export interface CatalogSync {
@@ -116,10 +128,11 @@ export function useCatalog(): CatalogSync {
 
   /*
    * Sincronización automática, una vez por semana: los martes a las 10:00 (hora local). La app no tiene servidor,
-   * así que se comprueba al abrirla (si el catálogo es anterior al último martes a las 10, o no hay), a esa hora
-   * si está abierta, y al volver a la pestaña (con el equipo suspendido, el temporizador se retrasa). Si hace
-   * menos de un minuto de otro intento (p. ej. falló y se ha recargado), se respeta la espera. Un intento que
-   * falla no se repite solo: se vuelve a probar al volver a la pestaña, al recargar o con el botón.
+   * así que se comprueba al abrirla (syncDue: el catálogo es anterior al último martes a las 10, no hay o le faltan
+   * los nombres de yatta), a esa hora si está abierta, y al volver a la pestaña (con el equipo suspendido, el
+   * temporizador se retrasa). Si hace menos de un minuto de otro intento (p. ej. falló y se ha recargado), se
+   * respeta la espera. Un intento que falla, o sin los nombres de yatta, no se repite solo: se vuelve a probar al
+   * volver a la pestaña, al recargar o con el botón.
    */
   const syncIfDue = useCallback(() => {
     const now = Date.now();

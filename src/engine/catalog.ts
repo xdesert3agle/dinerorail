@@ -9,9 +9,6 @@ import { isObj } from './util';
  * El nombre en español sale de yatta.moe, por id. Lo que yatta aún no tiene (lo que está en beta) se queda en
  * inglés hasta que lo publique.
  */
-/** Si el manifest de nanoka no responde, la última versión conocida (las direcciones, en urls.ts). */
-export const FALLBACK_VERSION = '4.6.54';
-
 export interface CatalogEntry {
   id: string;
   name: string;
@@ -24,6 +21,8 @@ export interface Catalog {
   syncedAt: number;
   /** Versión de nanoka de la que salió (los detalles de la galería tiran de la misma). Sin ella, es del formato antiguo. */
   version?: string;
+  /** yatta no respondió al sincronizar: faltan nombres en español, y se repite sin esperar al martes (syncDue). */
+  namesPending?: true;
   character: CatalogEntry[];
   lightCone: CatalogEntry[];
 }
@@ -69,11 +68,16 @@ export function nextWeeklySync(now: Date): Date {
 
 /**
  * Toca sincronizar si no hay catálogo, si es de un formato antiguo (sin versión: nombres solo en inglés; sin
- * vías en los personajes) o si el último es anterior al último martes a las 10:00.
+ * vías en los personajes), si le faltan los nombres de yatta (namesPending) o si el último es anterior al último
+ * martes a las 10:00.
  */
-export const syncDue = (catalog: Pick<Catalog, 'syncedAt' | 'version' | 'character'> | null, now: Date) =>
+export const syncDue = (
+  catalog: Pick<Catalog, 'syncedAt' | 'version' | 'namesPending' | 'character'> | null,
+  now: Date,
+) =>
   !catalog ||
   !catalog.version ||
+  catalog.namesPending === true ||
   !catalog.character.some((e) => e.path) ||
   catalog.syncedAt < lastWeeklySync(now).getTime();
 
@@ -129,6 +133,7 @@ export function normalizeCatalog(raw: unknown): Catalog | null {
   return {
     syncedAt: raw.syncedAt,
     ...(typeof raw.version === 'string' && { version: raw.version }),
+    ...(raw.namesPending === true && { namesPending: true }),
     character: entries(raw.character),
     lightCone: entries(raw.lightCone),
   };

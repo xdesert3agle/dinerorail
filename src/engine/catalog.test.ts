@@ -37,6 +37,7 @@ describe('sincronización semanal (martes a las 10:00, hora local)', () => {
     expect(syncDue(null, at(29, 18))).toBe(true);
     expect(syncDue({ syncedAt: at(27, 11).getTime(), character }, at(29, 18))).toBe(true); // sin versión: solo inglés
     expect(syncDue({ ...synced(27, 11), character: [{ id: '1005', name: 'Kafka' }] }, at(29, 18))).toBe(true); // sin vías
+    expect(syncDue({ ...synced(27, 11), namesPending: true }, at(29, 18))).toBe(true); // yatta no respondió
     expect(syncDue(synced(26, 20), at(29, 18))).toBe(true); // lunes → ya pasó el martes
     expect(syncDue(synced(27, 11), at(29, 18))).toBe(false); // martes después de las 10
     expect(syncDue(synced(27, 11), at(3 + 31, 10, 1))).toBe(true); // el martes siguiente
@@ -121,6 +122,9 @@ describe('catálogo de personajes y conos', () => {
     expect(() => parseCatalogEntries({})).toThrow();
     expect(() => parseCatalogEntries({ '1001': { rank: 'CombatPowerAvatarRarityType4', en: 'March 7th' } })).toThrow();
     expect(normalizeCatalog({ character: [] })).toBeNull();
+    // Que faltan los nombres de yatta se conserva al recargar: si no, no se volverían a pedir hasta el martes.
+    expect(normalizeCatalog({ syncedAt: 1, namesPending: true })?.namesPending).toBe(true);
+    expect(normalizeCatalog({ syncedAt: 1, namesPending: 'x' })).not.toHaveProperty('namesPending');
   });
 
   it('busca sin mayúsculas ni tildes, primero lo que empieza así', () => {
