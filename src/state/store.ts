@@ -36,8 +36,8 @@ const str = (v: unknown, fallback = '') => (typeof v === 'string' ? v : fallback
 const date = (v: unknown, fallback: string) => (isValidISO(v) ? v : fallback);
 
 const CATEGORIES: SourceCategory[] = ['diario', 'semanal', 'endgame', 'parche', 'mensual', 'otro'];
-/** Los temas que hay. Uno que ya no existe pasa al de por defecto. */
-export const SKINS: Skin[] = ['aha', 'sparxie'];
+/** Los temas que hay, en el orden del selector ('aha' es Queen Aha, el de por defecto). Uno que ya no existe pasa al de por defecto. */
+export const SKINS: Skin[] = ['aha-cosmic', 'aha', 'sparxie'];
 const THEMES: ThemeMode[] = ['system', 'light', 'dark'];
 const PULL_KINDS: PullKind[] = ['character', 'lightCone'];
 

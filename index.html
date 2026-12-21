@@ -12,7 +12,7 @@
     <script>
       try {
         const settings = JSON.parse(localStorage.getItem('hsr-jades:v1') ?? 'null')?.settings;
-        document.documentElement.dataset.skin = settings?.skin === 'sparxie' ? 'sparxie' : 'aha';
+        document.documentElement.dataset.skin = ['aha-cosmic', 'sparxie'].includes(settings?.skin) ? settings.skin : 'aha';
         if (settings?.theme === 'light' || settings?.theme === 'dark') document.documentElement.dataset.theme = settings.theme;
       } catch {
         document.documentElement.dataset.skin = 'aha';

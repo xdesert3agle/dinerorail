@@ -1,5 +1,5 @@
 /**
- * Decoración del tema Aha (Exultación) para el fondo de la tarjeta principal:
+ * Decoración del tema Queen Aha (Exultación) para el fondo de la tarjeta principal:
  * un foco rojo (SVG) detrás de la ilustración del personaje. El motivo de naipes va en el fondo de la página.
  *
  * Lienzo de 720×300, anclado arriba a la derecha.
@@ -31,7 +31,7 @@ export function Masks() {
       {/* Ilustración con el fondo blanco quitado (transparente); decorativa. */}
       {/* width/height: proporción de la imagen (el CSS fija el alto), para que no salte al cargar. */}
       <img
-        className="hero-art"
+        className="hero-art hero-art-queen"
         src={nihilux}
         srcSet={`${nihilux640} 640w, ${nihilux} 1024w`}
         sizes={ART_SIZES}

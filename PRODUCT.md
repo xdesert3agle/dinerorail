@@ -45,7 +45,7 @@ The account import and the dupe tracking (which Eidolon or superimposition each 
 ## Brand Commitments
 
 - **Name:** "Dinero Rail".
-- **Character skins:** themes inspired by HSR characters (Aha, the default, and Sparxie) are part of the identity. Light/dark mode is independent of the skin.
+- **Character skins:** themes inspired by HSR characters (Queen Aha, the default, Cosmic Aha and Sparxie) are part of the identity. Light/dark mode is independent of the skin.
 - **Game icons:** real item icons (Jades, Passes, Undying Starlight, Oneiric Shards…) sit next to the text wherever a game item is named.
 - **Player voice:** community vocabulary (tiradas, 50/50, pity, garantizado, E2, S3) without explaining the obvious; "singles" stays in code, the UI always says «tiradas». Labels are short; explanations, rates and conversions go in tooltips, not in descriptions under fields.
 

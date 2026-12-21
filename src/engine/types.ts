@@ -60,7 +60,7 @@ export interface Inventory {
 }
 
 /** Tema visual de la app. */
-export type Skin = 'aha' | 'sparxie';
+export type Skin = 'aha-cosmic' | 'aha' | 'sparxie';
 
 /** Modo claro u oscuro: "system" sigue al del sistema. */
 export type ThemeMode = 'system' | 'light' | 'dark';

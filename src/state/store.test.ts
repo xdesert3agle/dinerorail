@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultState } from '../engine/defaults';
-import { normalizeState, sameAsSaved } from './store';
+import { normalizeState, sameAsSaved, SKINS } from './store';
 
 describe('normalizeState', () => {
   it('fuentes predefinidas: nombre y descripción de la versión actual; su calendario guardado se respeta', () => {
@@ -27,6 +27,14 @@ describe('normalizeState', () => {
 
     old.settings.theme = 'dark';
     expect(normalizeState(old).settings.theme).toBe('dark');
+  });
+
+  it('conserva cada tema que hay', () => {
+    const old = JSON.parse(JSON.stringify(defaultState())) as Record<string, any>;
+    for (const skin of SKINS) {
+      old.settings.skin = skin;
+      expect(normalizeState(old).settings.skin).toBe(skin);
+    }
   });
 
   it('pasa al tema por defecto a quien tenga guardado un tema que ya no existe', () => {

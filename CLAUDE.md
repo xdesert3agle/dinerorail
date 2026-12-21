@@ -191,9 +191,12 @@ React hooks and browser storage.
   - **Exception:** keyboard instructions that only screen readers hear are imperative, with keys in lowercase («elige el día con las flechas y pulsa intro»), like the reader's own hints.
   - **Register:** explanations and definitions are formal, not the players' colloquial speech: «la siguiente tirada garantiza un 5★», not «la tirada da el 5★ seguro»; «será el destacado con total seguridad», not «será el destacado seguro». Cause and consequence go in separate sentences, not joined by a colon.
 - **Tabs:** chosen by URL hash: none is Calculadora, `#cuenta` and `#configuracion` the others. They change the URL and the history, so they are navigation: links in a `<nav>` with `aria-current="page"`, not an ARIA tablist.
-- **Skins:** `aha` (the default and the CSS base) and `sparxie`, set as `data-skin` on `<html>`.
+- **Skins:** `aha-cosmic` («Cosmic Aha», first in the selector), `aha` («Queen Aha», the default and the CSS base) and `sparxie`, set as `data-skin` on `<html>`.
   - Light/dark is separate: `settings.theme` becomes `data-theme`, with no attribute for `system`. The two mode buttons store the opposite of the system as `light`/`dark`; pressing the one that matches the system stores `system` again (never that mode, which would pin it).
+  - Changing the skin or the mode uncovers the new one with a circle that grows from the click (`revealTheme` in `themeReveal.ts`, a View Transition). With reduced motion or without that API it just changes.
   - Use tokens and never hard-code colors.
+  - Plain «Aha» here means what both share. Each has its own Resumen illustration: `Masks` (Queen) and `CosmicArt` (Cosmic). Cosmic Aha takes its colors from its illustration, and its block redefines only color tokens (its page pattern, moon phases instead of cards, is a rule in Base). Its accent is violet and not an alarm color; problems use `--danger`.
+  - A new skin also goes into the list of `index.html`'s inline script.
   - Sparxie comes from `designs/droolsuite.DESIGN.md`.
   - Aha uses Figtree, plus Card Characters (`--font-card`, a single weight of 400) for card titles and result figures.
   - Every font is self-hosted as woff2 in `src/assets/fonts/`: the Google ones (Figtree, Pixelify Sans, VT323, Courier Prime) are declared in `src/fonts.css`, with their OFL license; Card Characters and ChicagoFLF in `styles.css`.
@@ -201,7 +204,7 @@ React hooks and browser storage.
 - **CSS organization (`styles.css`):**
   - The header has an index; sections are marked `/* == Name == */`.
   - Color tokens are `light-dark(light, dark)`. The dark blocks hold only `color-scheme` and non-color tokens, written twice: once in the media query and once under `[data-theme='dark']`.
-  - The base is Aha. Sparxie overrides it, and `:where(:root[data-skin='aha'])` is kept only for Aha extras that Sparxie must not inherit (the card font on figures, uppercase card and bubble titles, the page decoration). Skin rules sit next to their component under `:where()`, so they keep base specificity.
+  - The base is Aha. Sparxie overrides it, and `:where(:root[data-skin^='aha'])` (both Ahas) is kept only for Aha extras that Sparxie must not inherit (the card font on figures, uppercase card and bubble titles, the page decoration). Skin rules sit next to their component under `:where()`, so they keep base specificity.
   - The field base rule is under `:where()`, so components need no `[type]`.
   - Variants set variables instead of undoing rules: buttons set `--btn-hover-bg`/`--btn-hover-border` (one `.btn:hover` rule) and ghost ones `--btn-ghost-hover-text`; a button's fill is `--btn-bg`, one layer above its backdrop (the card); switches use `--switch-on`/`--switch-knob-on`/`--switch-knob-off`, focus uses `--focus-ring`. Floating surfaces (`.dupe-pop`, `.tip`, `.toast`) share one rule.
   - Width queries use range syntax (`width <= 720px`, `width > 720px`): with display scaling the width can be fractional, and a 1179/1180 pair left a gap.

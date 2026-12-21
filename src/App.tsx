@@ -14,6 +14,7 @@ import { SourcesPanel } from './components/SourcesPanel';
 import { StoreSettings } from './components/StoreSettings';
 import { TargetDate } from './components/TargetDate';
 import { Toast, type ToastMessage } from './components/Toast';
+import { revealTheme } from './components/themeReveal';
 import { usePlanOdds } from './components/usePlanOdds';
 import { calculate } from './engine/calculate';
 import { withCatalogIds } from './engine/catalog';
@@ -24,7 +25,8 @@ import { SKINS, useAppState, withSettings, type ChangeState } from './state/stor
 import { useToday } from './state/today';
 
 const SKIN_OPTIONS: Record<Skin, { label: string; title: string }> = {
-  aha: { label: 'Aha', title: 'Tema Aha: rojo y máscaras de la Exultación' },
+  'aha-cosmic': { label: 'Cosmic Aha', title: 'Tema Cosmic Aha: azul noche, violeta y lunas' },
+  aha: { label: 'Queen Aha', title: 'Tema Queen Aha: rojo y máscaras de la Exultación' },
   sparxie: { label: 'Sparxie', title: 'Tema Sparxie: escritorio de 1987, ventanas crema sobre rosa' },
 };
 
@@ -229,7 +231,9 @@ export default function App() {
                 className="segment"
                 aria-pressed={skin === id}
                 title={SKIN_OPTIONS[id].title}
-                onClick={() => change(withSettings({ skin: id }))}
+                onClick={(e) => {
+                  if (id !== skin) revealTheme(e, () => change(withSettings({ skin: id })));
+                }}
               >
                 <span className={`swatch swatch-${id}`} aria-hidden="true" />
                 {SKIN_OPTIONS[id].label}
@@ -245,7 +249,12 @@ export default function App() {
                 aria-pressed={activeTheme === t.id}
                 aria-label={t.title}
                 title={t.title}
-                onClick={() => change(withSettings({ theme: t.id === systemTheme ? 'system' : t.id }))}
+                onClick={(e) => {
+                  // Pulsar el modo que ya se ve puede cambiar lo guardado, pero no lo que se ve: sin círculo.
+                  const update = () => change(withSettings({ theme: t.id === systemTheme ? 'system' : t.id }));
+                  if (t.id === activeTheme) update();
+                  else revealTheme(e, update);
+                }}
               >
                 {THEME_ICONS[t.id]}
               </button>

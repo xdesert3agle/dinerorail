@@ -2,12 +2,14 @@ import type { ComponentType } from 'react';
 import type { Result } from '../engine/calculate';
 import type { Skin } from '../engine/types';
 import { fmtCountdown, fmtDayMonthLong, fmtInt, fmtSingles } from './format';
+import { CosmicArt } from './CosmicArt';
 import { Icon } from './Icon';
 import { Masks } from './Masks';
 import { Tip } from './Tip';
 
-/** Decoración de fondo de la tarjeta principal en cada tema (Sparxie no lleva: su estilo ya es el marco). */
+/** Ilustración de fondo de la tarjeta principal en cada tema (Sparxie no lleva: su estilo ya es el marco). */
 const DECORATION: Record<Skin, ComponentType | null> = {
+  'aha-cosmic': CosmicArt,
   aha: Masks,
   sparxie: null,
 };

@@ -5,14 +5,14 @@
  * Interruptores ·
  * Tablas y desglose · Filas reordenables · Plan de tiradas · Sincronizar contenido · Cuenta · Versiones y eventos · Previsión de suerte ·
  * Paquetes de Esquirlas · Tienda · Toast · Tema Sparxie · Colores forzados.
- * Las reglas de un tema van bajo :where(:root[data-skin='…']), para pesar lo mismo que las de base y ganar
+ * Las reglas de un tema van bajo :where(:root[data-skin='…']) (las de Aha, con ^='aha': valen para Queen Aha y Cosmic Aha), para pesar lo mismo que las de base y ganar
  * solo por ir después. Las que tocan un solo componente, junto a él; la capa de Sparxie para las piezas comunes
  * (página, pestañas, tarjetas, campos, botones, interruptores, tablas, aviso), en su sección, al final.
  */
 /* == Tokens == */
 /*
- * Tokens. Cada color lleva su valor claro y oscuro: light-dark(claro, oscuro). La base es Aha (Exultación), el
- * tema por defecto: negro rojizo de teatro, rojo carmesí como acento y blanco hueso para las máscaras. El acento marca lo que pide atención, lo seleccionado y el foco, nunca datos
+ * Tokens. Cada color lleva su valor claro y oscuro: light-dark(claro, oscuro). La base es Queen Aha (Exultación,
+ * data-skin='aha'), el tema por defecto: negro rojizo de teatro, rojo carmesí como acento y blanco hueso para las máscaras. El acento marca lo que pide atención, lo seleccionado y el foco, nunca datos
  * neutros ni controles en reposo; la decoración (naipes, foco del Resumen) va en su propio rojo, --deco.
  * Sparxie, más abajo, redefine encima su paleta.
  */
@@ -206,6 +206,36 @@
 }
 
 /*
+ * Tema Cosmic Aha: el mismo Aha (letras y formas) con los colores de su ilustración (CosmicArt.tsx):
+ * el azul noche del cielo, el violeta de las estrellas del halo, el lila del pelo y, en los interruptores, el turquesa
+ * del anillo. Aparte de los colores, solo cambia el motivo del fondo (lunas): las demás reglas las comparte con Queen Aha ([data-skin^='aha']). El acento, violeta,
+ * no es de alarma: los problemas van en --danger, que sigue rojo. Mismas distancias que Aha: --surface-2 a 1,2:1 de la
+ * tarjeta, el borde de los campos a 3,3:1 o más de la tarjeta y de su fondo, y los textos a 4,5:1 o más.
+ */
+:root[data-skin='aha-cosmic'] {
+  --page: light-dark(#e9e9f5, #0a0a18);
+  --surface: light-dark(#ffffff, #1c1b3a);
+  --surface-2: light-dark(#eae8f9, #2a2950);
+  --text: light-dark(#14122e, #ffffff);
+  --text-secondary: light-dark(#4b4872, #c6c4e8);
+  --text-muted: light-dark(#65618a, #9a97c4);
+  --grid: light-dark(#dddbf0, #242247);
+  --axis: light-dark(#c5c1e2, #423f75);
+  --border: light-dark(rgba(30, 20, 110, 0.12), rgba(200, 195, 255, 0.1));
+  --field-border: light-dark(#7e7c9d, #6e6c9a);
+  --series-1: var(--text-muted);
+  --switch-on: light-dark(#2d8791, #3b929c);
+  --accent: light-dark(#5b3bc9, #8d78f2);
+  --accent-text: light-dark(#4a2bb0, #b8abff);
+  --accent-soft: light-dark(#e0dafa, #2f2763);
+  --selected-bg: light-dark(var(--accent), #6048d0);
+  --deco: light-dark(#4a3ad0, #7d6cf5);
+  --bevel-lo: light-dark(rgba(50, 40, 130, 0.12), rgba(0, 0, 0, 0.45));
+  --card-title: light-dark(#4527a8, var(--text));
+  --backdrop: light-dark(rgb(20 18 46 / 0.45), rgb(0 0 0 / 0.6));
+}
+
+/*
  * Tema Sparxie (de flavors.design/f/droolsuite): un escritorio de 1987. Ventanas con marco de tinta de 1px
  * sobre un rosa tramado, botones biselados y tres voces: la Chicago del Mac clásico para títulos y cifras
  * grandes, máquina de escribir para campos y botones, y letra de píxeles para el resto. El turquesa es el único
@@ -329,11 +359,11 @@ body {
   color: var(--text);
 }
 /*
- * Aha: motivo de naipes detrás de toda la página. Reinas y ases de corazones inclinados, y entre ellos
+ * Queen Aha: motivo de naipes detrás de toda la página. Reinas y ases de corazones inclinados, y entre ellos
  * corazones coronados y de contorno, en diagonal. Mismo trazo pálido que tenía el enrejado de rombos: es una
  * máscara (rellenos suaves y contorno de 1px) sobre el color de --deco, así sigue los tokens del tema.
  */
-:where(:root[data-skin='aha']) body::before {
+:where(:root[data-skin^='aha']) body::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -343,6 +373,15 @@ body {
   opacity: var(--page-pattern-opacity);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cg stroke='%23000'%3E%3Cg transform='translate(36 38) rotate(-12)'%3E%3Cpath d='M-12-21H12A3 3 0 0 1 15-18V18A3 3 0 0 1 12 21H-12A3 3 0 0 1-15 18V-18A3 3 0 0 1-12-21Z' fill='%23000' fill-opacity='.18'/%3E%3Cpath d='M0 9C-4.5 6 -7 3.5 -7 1C-7 -1.5 -5 -3 -3.25 -3C-1.75 -3 -0.5 -2 0 -0.75C0.5 -2 1.75 -3 3.25 -3C5 -3 7 -1.5 7 1C7 3.5 4.5 6 0 9ZM-3.5 -4.5L-4 -8.5L-1.75 -6.5L0 -9.5L1.75 -6.5L4 -8.5L3.5 -4.5Z' fill='%23000' fill-opacity='.45'/%3E%3Cpath d='M-9 -17A2.3 3 0 1 0 -9 -11A2.3 3 0 1 0 -9 -17ZM-8.2 -12.4L-6.2 -10' fill='none' stroke-width='.9'/%3E%3C/g%3E%3Cpath d='M108 50C99 44 94 39 94 34C94 29 98 26 101.5 26C104.5 26 107 28 108 30.5C109 28 111.5 26 114.5 26C118 26 122 29 122 34C122 39 117 44 108 50Z' fill='none'/%3E%3Cpath d='M36 122C27 116 22 111 22 106C22 101 26 98 29.5 98C32.5 98 35 100 36 102.5C37 100 39.5 98 42.5 98C46 98 50 101 50 106C50 111 45 116 36 122ZM29 95L28 87L32.5 91L36 85L39.5 91L44 87L43 95Z' fill='%23000' fill-opacity='.3'/%3E%3Cg transform='translate(108 106) rotate(10)'%3E%3Cpath d='M-12-21H12A3 3 0 0 1 15-18V18A3 3 0 0 1 12 21H-12A3 3 0 0 1-15 18V-18A3 3 0 0 1-12-21Z' fill='%23000' fill-opacity='.18'/%3E%3Cpath d='M0 8.5C-5.85 4.6 -9.1 1.35 -9.1 -1.9C-9.1 -5.15 -6.5 -7.1 -4.23 -7.1C-2.27 -7.1 -0.65 -5.8 0 -4.17C0.65 -5.8 2.28 -7.1 4.23 -7.1C6.5 -7.1 9.1 -5.15 9.1 -1.9C9.1 1.35 5.85 4.6 0 8.5Z' fill='%23000' fill-opacity='.45'/%3E%3Cpath d='M-9.5 -11.8C-11.48 -13.12 -12.58 -14.22 -12.58 -15.32C-12.58 -16.42 -11.7 -17.08 -10.93 -17.08C-10.27 -17.08 -9.72 -16.64 -9.5 -16.09C-9.28 -16.64 -8.73 -17.08 -8.07 -17.08C-7.3 -17.08 -6.42 -16.42 -6.42 -15.32C-6.42 -14.22 -7.52 -13.12 -9.5 -11.8Z' fill='%23000'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
     0 0 / 144px 144px repeat;
+}
+/*
+ * Cosmic Aha: en lugar de naipes, las fases de la luna de la corona de su ilustración, con el mismo mordisco redondo y
+ * alternadas con sus estrellas de cuatro puntas. De creciente fina a llena en la primera fila, y de vuelta en la segunda,
+ * media luna corrida. Mismo trazo y mismo paso que los naipes.
+ */
+:where(:root[data-skin='aha-cosmic']) body::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='144' viewBox='0 0 288 144'%3E%3Cg stroke='%23000'%3E%3Cg fill-opacity='.3'%3E%3Cpath transform='translate(36 36) rotate(200)' d='M8.1 -12.62A15 15 0 1 0 8.1 12.62A13 13 0 1 1 8.1 -12.62Z'/%3E%3Cpath transform='translate(108 36) rotate(190)' d='M8.29 -12.5A15 15 0 1 0 8.29 12.5A12.5 12.5 0 0 1 8.29 -12.5Z'/%3E%3Cpath transform='translate(180 36) rotate(170)' d='M9.38 -11.71A15 15 0 1 0 9.38 11.71A12 12 0 0 1 9.38 -11.71Z'/%3E%3Cpath transform='translate(252 36) rotate(155)' d='M12.18 -8.76A15 15 0 1 0 12.18 8.76A10 10 0 0 1 12.18 -8.76Z'/%3E%3Cpath transform='translate(0 108) rotate(0)' d='M0-15A15 15 0 1 1 0 15A15 15 0 1 1 0-15Z'/%3E%3Cpath transform='translate(288 108) rotate(0)' d='M0-15A15 15 0 1 1 0 15A15 15 0 1 1 0-15Z'/%3E%3Cpath transform='translate(72 108) rotate(25)' d='M12.18 -8.76A15 15 0 1 0 12.18 8.76A10 10 0 0 1 12.18 -8.76Z'/%3E%3Cpath transform='translate(144 108) rotate(-20)' d='M9.38 -11.71A15 15 0 1 0 9.38 11.71A12 12 0 0 1 9.38 -11.71Z'/%3E%3Cpath transform='translate(216 108) rotate(15)' d='M8.29 -12.5A15 15 0 1 0 8.29 12.5A12.5 12.5 0 0 1 8.29 -12.5Z'/%3E%3C/g%3E%3Cg fill-opacity='.45'%3E%3Cpath d='M0 27Q1.44 34.56 6.48 36Q1.44 37.44 0 45Q-1.44 37.44 -6.48 36Q-1.44 34.56 0 27Z'/%3E%3Cpath d='M288 27Q289.44 34.56 294.48 36Q289.44 37.44 288 45Q286.56 37.44 281.52 36Q286.56 34.56 288 27Z'/%3E%3Cpath d='M72 30Q72.96 35.04 76.32 36Q72.96 36.96 72 42Q71.04 36.96 67.68 36Q71.04 35.04 72 30Z'/%3E%3Cpath d='M144 27Q145.44 34.56 150.48 36Q145.44 37.44 144 45Q142.56 37.44 137.52 36Q142.56 34.56 144 27Z'/%3E%3Cpath d='M216 30Q216.96 35.04 220.32 36Q216.96 36.96 216 42Q215.04 36.96 211.68 36Q215.04 35.04 216 30Z'/%3E%3Cpath d='M36 102Q36.96 107.04 40.32 108Q36.96 108.96 36 114Q35.04 108.96 31.68 108Q35.04 107.04 36 102Z'/%3E%3Cpath d='M108 99Q109.44 106.56 114.48 108Q109.44 109.44 108 117Q106.56 109.44 101.52 108Q106.56 106.56 108 99Z'/%3E%3Cpath d='M180 102Q180.96 107.04 184.32 108Q180.96 108.96 180 114Q179.04 108.96 175.68 108Q179.04 107.04 180 102Z'/%3E%3Cpath d='M252 99Q253.44 106.56 258.48 108Q253.44 109.44 252 117Q250.56 109.44 245.52 108Q250.56 106.56 252 99Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  mask-size: 288px 144px;
 }
 ::selection {
   background: var(--accent-soft);
@@ -447,6 +486,16 @@ p {
  */
 :is(.main, .edit-dialog):focus {
   outline: none;
+}
+
+/*
+ * Cambio de tema (themeReveal.ts): el nuevo se descubre con un círculo sobre el de antes, quieto debajo. Fuera el
+ * fundido que el navegador trae de serie.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* == Iconos == */
@@ -612,7 +661,7 @@ p {
   align-items: center;
   gap: 10px;
 }
-:where(:root[data-skin='aha']) .title {
+:where(:root[data-skin^='aha']) .title {
   font-family: var(--font-card);
   font-weight: 400;
   text-transform: uppercase;
@@ -702,6 +751,9 @@ p {
 /* Colores fijos: cada muestra enseña el tema al que lleva, no el actual. */
 .swatch-aha {
   background: #e23b3f;
+}
+.swatch-aha-cosmic {
+  background: #6048d0;
 }
 .swatch-sparxie {
   background: #f6d5d5;
@@ -1282,7 +1334,7 @@ p {
   letter-spacing: 0.02em;
 }
 /* En Aha, en mayúsculas, los de tarjeta y los de burbuja. Sparxie los deja como se escriben. */
-:where(:root[data-skin='aha']) :is(.card-header h2, .tip-title) {
+:where(:root[data-skin^='aha']) :is(.card-header h2, .tip-title) {
   text-transform: uppercase;
 }
 /* En móvil, un poco más pequeños: la letra de naipe es ancha y el total o los botones tienen que caber al lado. */
@@ -1330,7 +1382,7 @@ p {
 }
 /* Aha: coste de cada tirada, balance y total de las cabeceras en letra de naipe (juntos, para que los tickets
  * sigan en la misma columna). */
-:where(:root[data-skin='aha']) :is(.pull-cost strong, .card-total) {
+:where(:root[data-skin^='aha']) :is(.pull-cost strong, .card-total) {
   font-family: var(--font-card);
   font-weight: 400;
 }
@@ -1345,10 +1397,10 @@ p {
   border-color: var(--accent-frame);
   /* Deja ver un poco los naipes del fondo (solo el fondo de la tarjeta es translúcido). */
   background: color-mix(in srgb, var(--surface) 50%, transparent);
-  /* La decoración y la ilustración se suavizan hacia la izquierda con el mismo degradado. */
+  /* El foco y la ilustración de Queen Aha se suavizan hacia la izquierda con el mismo degradado. */
   --hero-fade: linear-gradient(to right, rgba(0, 0, 0, 0.35), #000 45%);
 }
-/* Decoración de fondo de la tarjeta principal (el foco de Aha). */
+/* Decoración de fondo de la tarjeta principal (el foco de Queen Aha). */
 .hero-deco {
   position: absolute;
   top: 0;
@@ -1366,19 +1418,30 @@ p {
 .spotlight-core {
   stop-opacity: var(--spotlight-opacity);
 }
-/* Ilustración del personaje (fondo transparente), anclada a la derecha y más alta que la tarjeta. */
+/* Ilustración del tema, detrás de las cifras. Cada una se coloca a su manera. */
 .hero-art {
   position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+/* Queen Aha (Masks.tsx): el personaje recortado, anclado a la derecha y más alto que la tarjeta. */
+.hero-art-queen {
   top: 2px;
   right: -6px;
   height: 118%;
   width: auto;
   max-width: none;
-  z-index: -1;
-  pointer-events: none;
-  user-select: none;
   /* Las llaves de la izquierda se atenúan para no competir con el texto. */
   mask-image: var(--hero-fade);
+}
+/* Cosmic Aha (CosmicArt.tsx): la escena cubre la tarjeta, con la cara por encima de los recuadros de cifras. */
+.hero-art-cosmic {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 64%;
 }
 .hero-value {
   display: flex;
@@ -1473,17 +1536,27 @@ p {
    * atenúa y su lado izquierdo (las llaves del dibujo) se desvanece del todo; el foco de detrás de la
    * decoración de Aha se quita.
    */
-  .hero-art {
+  .hero-art-queen {
     opacity: 0.6;
     mask-image: linear-gradient(to right, transparent 30%, #000 75%);
   }
   .hero-deco {
     display: none;
   }
+  /*
+   * La de Cosmic Aha no cubre aquí la tarjeta: es casi cuadrada, y los recuadros taparían la cara. Va arriba, algo más
+   * ancha que la tarjeta, y se funde con el fondo. Detrás de la cabecera, atenuada, porque la fecha cae sobre las lunas.
+   */
+  .hero-art-cosmic {
+    left: auto;
+    width: 112%;
+    height: auto;
+    mask-image: linear-gradient(rgb(0 0 0 / 0.3) 18%, #000 32%, #000 60%, transparent);
+  }
 }
 
 /* Cifras de Jades, Pases y Esquirlas del resumen, también con letra de naipe. */
-:where(:root[data-skin='aha']) .hero-stats dd {
+:where(:root[data-skin^='aha']) .hero-stats dd {
   font-family: var(--font-card);
   font-weight: 400;
 }
@@ -2472,7 +2545,7 @@ select:focus {
  * genérico, borde a --axis, casi no se veía en oscuro). La ya elegida no reacciona en ningún tema: pulsarla otra
  * vez no hace nada (antes el hover le quitaba el borde rojo). Sparxie mantiene su hover de botón.
  */
-:where(:root[data-skin='aha']) .btn.key-date {
+:where(:root[data-skin^='aha']) .btn.key-date {
   --btn-hover-bg: var(--btn-bg);
   --btn-hover-border: var(--accent-hover);
 }
@@ -2482,7 +2555,7 @@ select:focus {
   cursor: default;
 }
 /* En Aha, el día con la letra de naipe de los títulos (un solo peso: sin negrita). */
-:where(:root[data-skin='aha']) .key-date-day {
+:where(:root[data-skin^='aha']) .key-date-day {
   font-family: var(--font-card);
   font-weight: 400;
 }
@@ -4226,16 +4299,16 @@ tfoot td {
  * planificación, así que con su misma voz. La letra solo tiene un peso: con compras, la tinta los distingue de
  * las filas vacías (en gris).
  */
-:where(:root[data-skin='aha']) .pack-total {
+:where(:root[data-skin^='aha']) .pack-total {
   font-family: var(--font-card);
   font-weight: 400;
 }
 /* Sus cifras son de ancho fijo y más anchas: «999.999» mide 81,9px a 18px y 63,7px a 14px (móvil). */
-:where(:root[data-skin='aha']) .pack-list {
+:where(:root[data-skin^='aha']) .pack-list {
   --pack-total-w: 5.125rem;
 }
 @media (width <= 560px) {
-  :where(:root[data-skin='aha']) .pack-list {
+  :where(:root[data-skin^='aha']) .pack-list {
     --pack-total-w: 4rem;
   }
 }
