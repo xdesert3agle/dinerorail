@@ -1,6 +1,6 @@
 # Decisiones de diseño
 
-Alternativas probadas y descartadas por el usuario. CLAUDE.md dice cómo es la app; esta lista dice qué no
+Alternativas probadas y descartadas por el usuario. CLAUDE.md y `.claude/rules/` dicen cómo es la app; esta lista dice qué no
 volver a proponer y por qué.
 
 ## Plan de tiradas
@@ -183,7 +183,7 @@ volver a proponer y por qué.
 
 - **Borde de las burbujas:** el acento al 90 %, de 2px (2026-10-27).
   - Se descartó un gris (tinta al 50 %, al 35 % y pura) y el acento del 100 al 40 %.
-  - Con el toast y «Deshacer», el acento fuera de problemas, selección y foco; ver la regla en CLAUDE.md.
+  - Con el toast y «Deshacer», el acento fuera de problemas, selección y foco; ver la regla en `.claude/rules/estilos.md`.
 - **Capa sobre la tarjeta en Aha oscuro (2026-11-13):** `--surface-2` pasa de #311b1e a #3c2226. Estaba a 1,07:1
   de la tarjeta y la caja del editor apenas se separaba; ahora da el mismo paso que en claro (1,19:1). Es el
   token, no solo la caja: suben igual los botones, los recuadros de cifras, la fila arrastrada y el selector. Con
