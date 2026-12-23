@@ -2,6 +2,7 @@ import { ownedCopies } from './account';
 import { entryOf, type Catalog, type CatalogEntry } from './catalog';
 import { MAX_EIDOLON, MAX_SUPERIMPOSITION } from './rules';
 import type { OwnedCharacter, PlannedPull } from './types';
+import { upcomingKey } from './upcoming';
 
 /** Dupes que se muestran a la izquierda, como mucho. */
 export const MAX_DUPES = 6;
@@ -49,12 +50,15 @@ export function planCopies(
 export const dupeOf = (copy: RowCopy | null): number | null =>
   copy && copy.eidolon >= 1 && copy.eidolon <= MAX_EIDOLON ? copy.eidolon : null;
 
-/** Dupes del plan en orden (de cualquier personaje, a partir de su segunda copia), como mucho 6. */
+/**
+ * Dupes del plan en orden (de cualquier personaje, a partir de su segunda copia), como mucho 6. Sin los personajes
+ * futuros: sus Eidolones aún no tienen arte ni descripción que enseñar.
+ */
 export function planDupes(copies: (RowCopy | null)[]): Dupe[] {
   const dupes: Dupe[] = [];
   for (const copy of copies) {
     const eidolon = dupeOf(copy);
-    if (copy && eidolon !== null) dupes.push({ characterId: copy.characterId, eidolon });
+    if (copy && eidolon !== null && upcomingKey(copy.characterId) === null) dupes.push({ characterId: copy.characterId, eidolon });
     if (dupes.length === MAX_DUPES) break;
   }
   return dupes;

@@ -19,7 +19,7 @@ interface Props {
   dupe: number | null;
   /** Probabilidad de tenerla junto con las anteriores ("21 %"). */
   chance: string;
-  /** URLs de la miniatura, por orden de preferencia, o null si la fila no tiene nombre del catálogo. */
+  /** URLs de la miniatura, por orden de preferencia, o null si no tiene (ver portraitUrls). */
   portrait: string[] | null;
   /** Se reinvierte la Cosmiluz: la fila enseña la que se espera obtener. */
   countStarlight: boolean;

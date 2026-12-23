@@ -6,3 +6,5 @@ profile.json
 .taste-skill/
 # Informes y ajustes locales de la skill impeccable (llevan rutas de este equipo).
 .impeccable/
+# Carteles originales de los personajes futuros: la app solo usa sus recortes, en la carpeta de encima.
+src/assets/characters/originals/

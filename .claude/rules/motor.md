@@ -50,4 +50,5 @@ Pure, framework-free logic, with its tests next to it. The tests run in the `Eur
 ## Key dates
 
 - `KEY_DATES` is hand-maintained. Unpublished dates are estimated at `PATCH_LENGTH_DAYS` per version.
+- Characters that can be planned come from `UPCOMING` (`upcoming.ts`), so their name and Path are written once.
 - `paths` is each character's Path when known: several means one of them, and `pathUnsure` marks a rumor.

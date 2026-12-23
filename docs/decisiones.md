@@ -7,6 +7,8 @@ volver a proponer y por qué.
 
 - **Nombre:** «Plan de tiradas», en vez de «Planificación de tiradas», que era más largo (2026-10-28). Los textos
   dicen «el plan».
+- **Personajes futuros (2026-12-23):** se propuso dejar elegir solo los que tienen foto. Se descartó: salen todos los
+  anunciados con nombre, y los que no tienen foto, con un avatar «sin foto». Además se puede poner un nombre libre.
 - **Balance:**
   - Se probó en la cabecera de la tarjeta, y después como un recibo con una línea «−35» y la raya de la suma.
   - Se eligió el pie actual (2026-10-24): el interruptor a la izquierda, la pastilla «+35» junto a su texto y

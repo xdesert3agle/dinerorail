@@ -36,7 +36,10 @@ paths:
 - No nanoka version is hard-coded as a fallback: nanoka deletes old ones (4.6.54 gave 404 by 2026-12-21). Without the manifest, the saved catalog's version is used.
 - Its requests go with `cache: 'no-cache'`: nanoka answers 304 when nothing changed, so syncing again costs about 2 kB instead of 140.
 - No `preconnect` to nanoka: measured on 2026-12-21, it saves nothing. nanoka announces HTTP/3 but does not complete it, and Chrome waits 300 ms before using TCP, preconnected or not.
-- The app works without a catalog: `NameCombobox` then accepts free text.
+- The app works without a catalog: `NameCombobox` then accepts any text. With one, a free name is an explicit option («Usar «…»»), never what is left on blur.
+- **Upcoming characters (`UPCOMING`, `upcoming.ts`)** are the second source: `withUpcoming` puts them before nanoka's, for the plan only. The Cuenta, the cache and the sync keep nanoka's catalog alone.
+  - To add one: its line in `UPCOMING` and, if there is one, its photo in `src/assets/characters/<key>.webp` (160×160, centered on the face). Without it, it shows the default avatar. The full posters stay in `originals/` there, out of git.
+  - When one comes out under another name, set its `nanokaId`. **Trap:** deleting it or renaming its key instead leaves the saved plan rows as free names.
 - With a catalog, `App` keeps every plan row's id and name current (`withCatalogIds`): a beta name in English becomes the Spanish one when yatta publishes it.
 
 ## Details and account

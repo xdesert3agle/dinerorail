@@ -14,6 +14,8 @@ export interface CatalogEntry {
   name: string;
   /** Su vía (el `baseType` de nanoka); sin ella si nanoka trae una que aún no está en PATHS. */
   path?: PathId;
+  /** El id propio que tenía antes de salir en nanoka, si era un personaje futuro (withUpcoming). No se guarda. */
+  formerId?: string;
 }
 
 export interface Catalog {
@@ -163,10 +165,10 @@ export function findByName(entries: CatalogEntry[], name: string): CatalogEntry 
 
 /**
  * La entrada de una fila del plan: por su id del catálogo, que no cambia aunque cambie el nombre (lo beta va en
- * inglés hasta que yatta lo traduce), y si no lo tiene, por su nombre.
+ * inglés hasta que yatta lo traduce) o por el que tenía como personaje futuro, y si no lo tiene, por su nombre.
  */
 export function entryOf(row: { name: string; entryId?: string }, entries: CatalogEntry[]): CatalogEntry | null {
-  const byId = row.entryId ? entries.find((e) => e.id === row.entryId) : undefined;
+  const byId = row.entryId ? entries.find((e) => e.id === row.entryId || e.formerId === row.entryId) : undefined;
   return byId ?? findByName(entries, row.name);
 }
 

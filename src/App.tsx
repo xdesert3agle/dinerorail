@@ -20,6 +20,7 @@ import { calculate } from './engine/calculate';
 import { withCatalogIds } from './engine/catalog';
 import { planCopies, planDupes, planLightCones } from './engine/dupes';
 import type { Skin, ThemeMode } from './engine/types';
+import { withUpcoming } from './engine/upcoming';
 import { useCatalog } from './state/catalog';
 import { SKINS, useAppState, withSettings, type ChangeState } from './state/store';
 import { useToday } from './state/today';
@@ -128,14 +129,16 @@ export default function App() {
 
   // Las filas del plan siguen al catálogo: guardan su id y toman el nombre actual (lo beta, en inglés, cambia
   // al traducirse). Sin pasar por `change`: no es un cambio del usuario ni se deshace.
+  // Su catálogo lleva también los personajes futuros; la Cuenta y la sincronización, solo lo de nanoka.
   const catalog = catalogSync.catalog;
+  const planCatalog = useMemo(() => catalog && withUpcoming(catalog), [catalog]);
   useEffect(() => {
-    if (!catalog) return;
+    if (!planCatalog) return;
     setState((s) => {
-      const plannedPulls = withCatalogIds(s.plannedPulls, catalog);
+      const plannedPulls = withCatalogIds(s.plannedPulls, planCatalog);
       return plannedPulls === s.plannedPulls ? s : { ...s, plannedPulls };
     });
-  }, [catalog, state.plannedPulls, setState]);
+  }, [planCatalog, state.plannedPulls, setState]);
 
   // El título de la pestaña del navegador dice en qué sección se está.
   useEffect(() => {
@@ -168,14 +171,11 @@ export default function App() {
   const result = useMemo(() => calculate(state, today), [state, today]);
   // Qué copia es cada fila (su dupe y la Cosmiluz de su 5★): lo usan la planificación, la previsión y la galería.
   const copies = useMemo(
-    () => planCopies(state.plannedPulls, catalogSync.catalog?.character ?? null, state.account.characters),
-    [state.plannedPulls, catalogSync.catalog, state.account.characters],
+    () => planCopies(state.plannedPulls, planCatalog?.character ?? null, state.account.characters),
+    [state.plannedPulls, planCatalog, state.account.characters],
   );
   const dupes = useMemo(() => planDupes(copies), [copies]);
-  const lightCones = useMemo(
-    () => planLightCones(state.plannedPulls, catalogSync.catalog),
-    [state.plannedPulls, catalogSync.catalog],
-  );
+  const lightCones = useMemo(() => planLightCones(state.plannedPulls, planCatalog), [state.plannedPulls, planCatalog]);
   // La simulación del plan, una vez: el % de cada fila de la planificación y las estadísticas de la previsión.
   const planOdds = usePlanOdds(state, result, copies);
   const totals = useMemo(() => new Map(result.bySource.map((t) => [t.sourceId, t])), [result]);
@@ -296,7 +296,7 @@ export default function App() {
               <FuturePulls
                 state={state}
                 result={result}
-                catalog={catalogSync.catalog}
+                catalog={planCatalog}
                 copies={copies}
                 chances={planOdds?.pct ?? []}
                 onChange={change}

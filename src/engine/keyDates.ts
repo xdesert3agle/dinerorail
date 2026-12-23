@@ -1,6 +1,7 @@
 import { addDays } from './dates';
 import { PATCH_LENGTH_DAYS, pathById, type AnyPathId } from './rules';
 import type { ISODate } from './types';
+import { UPCOMING, type Upcoming } from './upcoming';
 
 /** Fecha destacada: un día al que apetece apuntar la fecha objetivo (la salida de un personaje, un parche…). */
 export interface KeyDate {
@@ -19,8 +20,8 @@ export interface KeyDate {
   pathUnsure?: boolean;
 }
 
-/** Un personaje de una versión: su nombre, o su nombre con su vía (ver KeyDate). */
-type Newcomer = string | { name: string; paths: AnyPathId[]; unsure?: boolean };
+/** Un personaje de una versión: solo su nombre, o con su vía (los que se pueden elegir en el plan, en UPCOMING). */
+type Newcomer = string | Upcoming;
 
 /** «Finalidad», o «Destrucción o Reminiscencia, sin confirmar»: la vía en palabras, para el lector de pantalla. */
 export function pathText(d: KeyDate): string {
@@ -51,6 +52,7 @@ function version(patch: string, start: ISODate, newcomers: Newcomer[], estimated
 /** El nombre y la vía de un personaje, como van en su KeyDate. */
 function who(n: Newcomer): Pick<KeyDate, 'label' | 'paths' | 'pathUnsure'> {
   if (typeof n === 'string') return { label: n };
+  if (!n.paths) return { label: n.name };
   const pathUnsure = n.unsure || n.paths.length > 1;
   return { label: n.name, paths: n.paths, ...(pathUnsure && { pathUnsure }) };
 }
@@ -61,28 +63,14 @@ export const KEY_DATES: KeyDate[] = [
   // Colaboración con ZZZ: dos personajes a la vez en la 1.ª parte (una sola fecha).
   ...version('4.8', '2026-12-23', ['Astra y Ellen (ZZZ)']),
   // De la 5.0 en adelante, los personajes y sus vías son los de la hoja de ruta filtrada de la 5.x.
-  ...version('5.0', '2027-02-03', [
-    { name: 'Firefly Afterflare', paths: ['Finality'] },
-    { name: 'Hearthlorn', paths: ['Shaman'] },
-  ]),
-  ...version('5.1', '2027-03-17', [{ name: 'Berta III', paths: ['Mage'] }]),
-  ...version('5.2', LAST_KNOWN, [
-    { name: 'Kafka SP', paths: ['Finality'] },
-    { name: 'Obsidian', paths: ['Priest'] },
-  ]),
-  ...version(
-    '5.3',
-    estimate(1),
-    [
-      { name: 'Xuanquan', paths: ['Finality'] },
-      { name: 'Dan Heng SP3', paths: ['Finality'] },
-    ],
-    true,
-  ),
+  ...version('5.0', '2027-02-03', [UPCOMING['firefly-afterflare'], UPCOMING.hearthlorn]),
+  ...version('5.1', '2027-03-17', [UPCOMING['berta-iii']]),
+  ...version('5.2', LAST_KNOWN, [UPCOMING['kafka-sp'], UPCOMING.obsidian]),
+  ...version('5.3', estimate(1), [UPCOMING['xuan-quan'], UPCOMING['dan-heng-sp3']], true),
   // La colaboración con Final Fantasy, en la 2.ª parte (no se sabe en cuál).
-  ...version('5.4', estimate(2), [{ name: '7 de Marzo SP2', paths: ['Warrior', 'Memory'] }, 'Tifa (FF)'], true),
-  ...version('5.5', estimate(3), ['Castorice SP', 'Personaje de Amphoreus'], true),
-  ...version('5.6', estimate(4), [{ name: 'Durandal', paths: ['Finality'], unsure: true }, 'Opal'], true),
+  ...version('5.4', estimate(2), [UPCOMING['7-de-marzo-sp2'], UPCOMING.tifa], true),
+  ...version('5.5', estimate(3), [UPCOMING['castorice-sp'], 'Personaje de Amphoreus'], true),
+  ...version('5.6', estimate(4), [UPCOMING.durandal, UPCOMING.opal], true),
   ...version('5.7', estimate(5), [{ name: 'Trazacaminos 5★', paths: ['Finality'] }], true),
 ];
 

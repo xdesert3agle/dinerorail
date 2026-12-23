@@ -5,8 +5,8 @@ import { PLAIN_TEXT_INPUT } from './inputs';
 interface Props {
   value: string;
   /**
-   * Nombre nuevo: el elegido del catálogo (con su entrada), vacío al borrar el campo o, sin catálogo, lo
-   * escrito (sin entrada).
+   * Nombre nuevo: el elegido del catálogo (con su entrada), vacío al borrar el campo o un nombre libre (sin
+   * entrada).
    */
   onChange: (value: string, entry?: CatalogEntry) => void;
   /** Nombres que se pueden elegir. Sin catálogo es un campo de texto libre. */
@@ -20,7 +20,9 @@ interface Props {
 /**
  * Campo para elegir un nombre del catálogo escribiendo: lo escrito solo filtra las sugerencias y el
  * nombre cambia al elegir una (clic, flechas + Intro, Intro si solo queda una, o el nombre exacto al
- * salir). Si se sale sin elegir, vuelve el nombre que había; vaciar el campo deja la fila sin nombre.
+ * salir). La última opción, «Usar «…»», deja lo escrito como nombre libre: es una opción más y no lo que pasa al
+ * salir, para que un nombre a medias no se quede puesto. Si se sale sin elegir, vuelve el nombre que había; vaciar
+ * el campo deja la fila sin nombre.
  * Sin catálogo (aún no descargado) no hay nada que elegir y se acepta el texto tal cual.
  */
 export function NameCombobox({
@@ -54,14 +56,19 @@ export function NameCombobox({
   // Si lo escrito ya es exactamente la única sugerencia, no hace falta la lista.
   const exact = suggestions.length === 1 && findByName(suggestions, query ?? '') !== null;
   const shown = searching && !exact;
-  // Con una sola sugerencia, ya va marcada: Intro la elige sin tener que bajar con la flecha.
-  const highlighted = active >= 0 ? active : suggestions.length === 1 ? 0 : -1;
+  // Lo escrito, como nombre libre: la última opción, salvo que ya sea un nombre del catálogo.
+  const typed = (query ?? '').replace(/\s+/g, ' ').trim();
+  const freeIndex = searching && !findByName(entries, typed) ? suggestions.length : -1;
+  const optionCount = suggestions.length + (freeIndex >= 0 ? 1 : 0);
+  // Con una sola sugerencia (o ninguna, y queda el nombre libre), ya va marcada: Intro la elige sin tener que bajar
+  // con la flecha.
+  const highlighted = active >= 0 ? active : suggestions.length <= 1 && optionCount > 0 ? 0 : -1;
 
   // Cuántas sugerencias hay, para el lector de pantalla (la lista en sí no se anuncia al cambiar). Con medio
   // segundo de espera: anunciado en cada tecla, cortaría lo que el lector está leyendo a cada pulsación.
   const count = shown
     ? suggestions.length === 0
-      ? 'Sin coincidencias'
+      ? 'Sin coincidencias. Se puede usar el nombre escrito'
       : `${suggestions.length} ${suggestions.length === 1 ? 'sugerencia' : 'sugerencias'}`
     : '';
   const [announced, setAnnounced] = useState('');
@@ -76,8 +83,10 @@ export function NameCombobox({
     setActive(-1);
   };
   const commit = (entry: CatalogEntry) => onChange(entry.name, entry);
-  const pick = (entry: CatalogEntry) => {
-    commit(entry);
+  /** Elige una opción de la lista: una sugerencia o, la última, el nombre libre. */
+  const pick = (index: number) => {
+    if (index === freeIndex) onChange(typed);
+    else commit(suggestions[index]);
     reset();
   };
   // Al salir: un nombre escrito entero cuenta como elegido; el campo vacío quita el nombre; cualquier
@@ -92,7 +101,7 @@ export function NameCombobox({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    const n = suggestions.length;
+    const n = optionCount;
     if (e.key === 'ArrowDown' && shown && n > 0) {
       e.preventDefault();
       setActive((i) => (i + 1) % n);
@@ -105,7 +114,7 @@ export function NameCombobox({
       // isComposing a false cuando llega ese Intro.
       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (highlighted >= 0) {
-        pick(suggestions[highlighted]);
+        pick(highlighted);
         // Elegido con Intro, el campo se suelta: el nombre ya está puesto.
         e.currentTarget.blur();
       }
@@ -161,16 +170,26 @@ export function NameCombobox({
               // mousedown en vez de click: así el campo no pierde el foco (y la lista no se cierra) antes de elegir.
               onMouseDown={(e) => {
                 e.preventDefault();
-                pick(s);
+                pick(i);
               }}
               onMouseEnter={() => setActive(i)}
             >
               {s.name}
             </li>
           ))}
-          {suggestions.length === 0 && (
-            <li className="combo-empty" role="option" aria-selected={false} aria-disabled="true">
-              Sin coincidencias
+          {freeIndex >= 0 && (
+            <li
+              id={`${listId}-${freeIndex}`}
+              role="option"
+              aria-selected={freeIndex === highlighted}
+              className="combo-option combo-option-free"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(freeIndex);
+              }}
+              onMouseEnter={() => setActive(freeIndex)}
+            >
+              Usar «{typed}»
             </li>
           )}
         </ul>

@@ -6,11 +6,11 @@ import { entryOf, type Catalog, type CatalogEntry } from '../engine/catalog';
 import { dupeOf, type RowCopy } from '../engine/dupes';
 import { planBalance, planPulls } from '../engine/pulls';
 import type { AppState, PlannedPull, PullKind } from '../engine/types';
-import { characterPortraitUrl, lightConeIconUrl, lightConeImageUrl } from '../engine/urls';
 import { newId } from '../engine/util';
 import type { ChangeState, Notice } from '../state/store';
 import { KIND_GLYPH, KIND_LABEL } from './kinds';
 import { PlanFooter } from './PlanFooter';
+import { portraitUrls } from './portraits';
 import { PullRow } from './PullRow';
 import { moveById, SortableList, useDustRemoval } from './SortableRows';
 import { useFocusNew } from './useFocusNew';
@@ -18,7 +18,7 @@ import { useFocusNew } from './useFocusNew';
 interface Props {
   state: AppState;
   result: Result;
-  /** Personajes y conos 5★ sincronizados, para sugerir nombres (null si aún no se ha sincronizado). */
+  /** Personajes (también los futuros) y conos 5★, para sugerir nombres (null si aún no se ha sincronizado). */
   catalog: Catalog | null;
   /** Qué copia es cada fila del plan, para mostrar su dupe. */
   copies: (RowCopy | null)[];
@@ -87,15 +87,9 @@ export function FuturePulls({ state, result, catalog, copies, chances, onChange 
         ),
       () => firstAdd.current,
     );
-  // Miniatura de cada fila: el retrato del personaje o el icono del cono (null si no está en el catálogo).
-  // Del cono, primero el de StarRailRes y, si no lo tiene, el de nanoka.
-  const portraitOf = (pull: PlannedPull) => {
-    const entry = catalog ? entryOf(pull, catalog[pull.kind]) : null;
-    if (!entry) return null;
-    return pull.kind === 'character'
-      ? [characterPortraitUrl(entry.id)]
-      : [lightConeIconUrl(entry.id), lightConeImageUrl(entry.id)];
-  };
+  // Miniatura de cada fila. Sin nombre, ninguna; sin catálogo, tampoco: no se sabe si el nombre tiene retrato.
+  const portraitOf = (pull: PlannedPull) =>
+    catalog && pull.name ? portraitUrls(pull.kind, entryOf(pull, catalog[pull.kind])) : null;
   // La fila recién añadida enfoca su nombre para poder escribir directamente (una sola vez, ver useFocusNew).
   const [focusId, setFocusId] = useFocusNew(plan.map((p) => p.id));
   const add = (kind: PullKind) => {

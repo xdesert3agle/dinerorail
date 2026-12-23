@@ -3159,11 +3159,9 @@ tfoot td {
   position: relative;
   z-index: 3;
 }
-/* Lo escrito no coincide con ningún nombre: aviso, no se puede elegir. */
-.combo-empty {
-  padding: 6px 8px;
+/* El nombre libre, tras las sugerencias: en gris para que no parezca una más, salvo al marcarlo. */
+.combo-option-free:not([aria-selected='true']) {
   color: var(--text-muted);
-  white-space: nowrap;
 }
 /*
  * Con la lista abierta, la tarjeta pasa por encima de las de debajo (algunas crean su propio apilamiento). Solo las
