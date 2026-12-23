@@ -8,6 +8,7 @@ import { DateField } from './DateField';
 import { fmtCountdown, fmtDayMonth, fmtMonth } from './format';
 import { reducedMotion } from './motion';
 import { PathIcon } from './PathIcon';
+import { Tip } from './Tip';
 
 interface Props {
   state: AppState;
@@ -114,19 +115,20 @@ export function TargetDate({ state, today, onChange }: Props) {
     return () => hide.cancel();
   }, [wanted, shown]);
 
-  // Una hoja de calendario: pulsarla pone esa fecha objetivo; la de la fecha puesta queda marcada.
+  // Una hoja de calendario: pulsarla pone esa fecha objetivo; la de la fecha puesta queda marcada. Con vía, su
+  // burbuja la dice en palabras (y qué es la «?»); para los lectores es su descripción, así que no va en el nombre.
   const leaf = (d: KeyDate) => {
     const weekday = WEEKDAYS[weekdayOf(toDayNum(d.date))];
     const when = countdown(d.date, today);
     const patch = patchText(d);
     const path = pathText(d);
-    return (
+    const button = (
       <button
         type="button"
         className="btn key-date"
         aria-pressed={state.targetDate === d.date}
         // La hoja no se lee: el nombre del botón dice la fecha entera.
-        aria-label={`${d.label}${path ? ` (${path})` : ''}${patch ? `, ${patch}` : ''}:${weekday} ${fmtDayMonth(d.date)}, ${when}${d.estimated ? ', fecha estimada' : ''}`}
+        aria-label={`${d.label}${patch ? `, ${patch}` : ''}:${weekday} ${fmtDayMonth(d.date)}, ${when}${d.estimated ? ', fecha estimada' : ''}`}
         onClick={() => onChange((s) => ({ ...s, targetDate: d.date }))}
       >
         <span className="key-date-leaf" aria-hidden="true">
@@ -157,6 +159,12 @@ export function TargetDate({ state, today, onChange }: Props) {
           </span>
         )}
       </button>
+    );
+    if (!path) return button;
+    return (
+      <Tip control className="key-date-tip" content={`Vía: ${path}`}>
+        {button}
+      </Tip>
     );
   };
 

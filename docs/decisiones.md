@@ -237,6 +237,7 @@ volver a proponer y por qué.
     parte en dos. Se probaron un icono pequeño delante del nombre (lo pidió el usuario más grande, a la derecha)
     y el icono grande ocupando sitio en la fila: con la tabla a dos columnas partía la segunda línea y el nombre
     de 7 de Marzo SP2 (dos vías y «?») bajaba a seis líneas.
+    La «?» sola no se entendía: la hoja con vía la dice en una burbuja (2026-12-23).
 - **Resumen:** sin la línea de veredicto bajo la cifra.
 - **Cuenta atrás:** «en N días» en todas partes (`fmtCountdown`), por homogeneidad. Se probó «quedan N días»: en
   Sparxie partía la segunda línea de cada fecha destacada, y solo en el Resumen rompía la homogeneidad.

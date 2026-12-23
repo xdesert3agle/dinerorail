@@ -23,7 +23,7 @@ export interface KeyDate {
 /** Un personaje de una versión: solo su nombre, o con su vía (los que se pueden elegir en el plan, en UPCOMING). */
 type Newcomer = string | Upcoming;
 
-/** «Finalidad», o «Destrucción o Reminiscencia, sin confirmar»: la vía en palabras, para el lector de pantalla. */
+/** «Finalidad», o «Destrucción o Reminiscencia, sin confirmar»: la vía en palabras, para su burbuja. */
 export function pathText(d: KeyDate): string {
   if (!d.paths?.length) return '';
   const names = new Intl.ListFormat('es', { type: 'disjunction' }).format(d.paths.map((id) => pathById(id).name));

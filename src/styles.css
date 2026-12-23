@@ -2341,7 +2341,8 @@ select:focus {
   column-gap: var(--space-2);
   align-items: stretch;
 }
-.key-date-cell {
+/* La burbuja de la vía envuelve el botón: su envoltorio lo estira igual que la celda. */
+:is(.key-date-cell, .key-date-tip) {
   display: grid;
   min-width: 0;
 }
